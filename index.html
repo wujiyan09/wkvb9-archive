@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WKVB-9 档案库 · Civil Preparedness Broadcast Archive</title>
+<meta name="theme-color" content="#0a0a0a">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0b0b0a;color:#cfc8b0;font-family:"Courier New",ui-monospace,Menlo,"PingFang SC",monospace;-webkit-text-size-adjust:100%}
+body{min-height:100vh;overflow-x:hidden}
+.crt:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.crt:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:91;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75))}
+header{border-bottom:2px solid #3a3528;padding:22px 20px 16px;max-width:960px;margin:0 auto}
+header h1{font-size:15px;letter-spacing:.25em;color:#e8dcb0}
+header p{font-size:12px;color:#7d7560;margin-top:6px;line-height:1.6}
+main{max-width:960px;margin:0 auto;padding:20px}
+.notice{border:1px dashed #5a5038;padding:14px;font-size:13px;line-height:1.7;color:#a99f80;margin-bottom:22px}
+.tapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.tape{background:#16140f;border:1px solid #3a3528;padding:14px;cursor:pointer;position:relative;transition:background .3s;-webkit-tap-highlight-color:transparent}
+.tape:hover{background:#1e1b14}
+.tape .lbl{background:#e9e1c6;color:#222;padding:8px 10px;font-size:13px;font-weight:bold;transform:rotate(-.6deg);box-shadow:2px 2px 0 #000;font-family:"Marker Felt","Comic Sans MS","Courier New",monospace}
+.tape .meta{font-size:11px;color:#7d7560;margin-top:10px;line-height:1.6}
+.tape.locked{opacity:.35;cursor:not-allowed}
+.tape.locked .lbl{background:#555;color:#222}
+.tape .st{position:absolute;top:10px;right:12px;font-size:11px;color:#b44}
+.tape.seen .st{color:#6a6}
+#player{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center}
+#player.on{display:flex}
+#screenWrap{position:relative;width:min(100vw,calc(100vh * 4 / 3));aspect-ratio:4/3;max-height:100vh}
+#scr{width:100%;height:100%;display:block;image-rendering:auto;filter:contrast(1.1) brightness(1.05) blur(.35px);border-radius:14px/12px}
+#controls{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:5}
+#controls button,#sndb{background:rgba(20,20,16,.75);color:#cfc8b0;border:1px solid #4a4434;padding:9px 14px;font-family:inherit;font-size:13px;border-radius:4px}
+#sndb{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:110}
+footer{max-width:960px;margin:40px auto;padding:20px;font-size:11px;color:#5a5440;line-height:1.8;border-top:1px solid #2a261c}
+#coda{display:none;max-width:680px;margin:30px auto;padding:20px;line-height:2;font-size:14px;color:#bdb39a;border:1px solid #4a2020}
+#coda b{color:#e2c9a0}
+.flicker{animation:fl 6s infinite}
+@keyframes fl{0%,96%,100%{opacity:1}97%{opacity:.7}98.5%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.flicker{animation:none}}
+</style>
+</head>
+<body class="crt">
+<button id="sndb">🔇 声音 OFF</button>
+<header class="flicker">
+<h1>WKVB-9 · 民防广播档案库</h1>
+<p>CIVIL PREPAREDNESS BROADCAST ARCHIVE · 本站收录 1986–1991 年间 WKVB 第 9 频道播出及未播出的公共服务录像带，原件已于 1992 年依据第 41 号指令销毁。<br>以下为数字化副本。部分磁带存在损坏。</p>
+</header>
+<main>
+<div class="notice" id="notice">【档案管理员注】磁带请按顺序观看。每卷结束后下一卷才会解锁。<br>如果你在观看过程中听到敲门声，请不要暂停。<br>今天是 <span id="today"></span>，当地时间 <span id="clock"></span>。档案库在线访客：<span id="vis">1</span>。</div>
+<div class="tapes" id="tapes"></div>
+<div id="coda"></div>
+</main>
+<footer>WKVB-9 ARCHIVE PROJECT · 资料仅供研究用途 · 本站与任何现存机构无关<br>如有关于下列人员的线索，请勿联系我们：Harold Venn（夜班导播）、Ruth Okafor（播音员）、Tomas Lee（技术员）。他们没有失踪。他们一直都在。</footer>
+
+<div id="player"><div id="screenWrap"><canvas id="scr" width="640" height="480"></canvas></div>
+<div id="controls"><button id="stop">■ 停止 / EJECT</button></div></div>
+
+<script>
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+const now=new Date(),HH=String(now.getHours()).padStart(2,'0'),MM=String(now.getMinutes()).padStart(2,'0');
+const ua=navigator.userAgent,DEV=/iPad|Macintosh/.test(ua)&&navigator.maxTouchPoints>1?'iPad':/iPhone/.test(ua)?'iPhone':/Android/.test(ua)?'手机':'电脑';
+$('#today').textContent=now.toLocaleDateString('zh-CN');setInterval(()=>{const d=new Date();$('#clock').textContent=d.toLocaleTimeString('zh-CN')},1000);
+const KEY='wkvb9_seen';let seen=+(localStorage.getItem(KEY)||0);
+
+/* ======== TAPES (the story) ========
+Lore: In 1986 the town of Marrow Falls began receiving WKVB-9 PSAs about "the Hollow Neighbor":
+a thing that wears the shape of people no one would look for. The PSAs teach residents to keep
+a "Notice List" — names of people who would notice if you vanished. The Hollow can only take
+those with no one to notice them. Over the tapes the PSAs grow stricter, then the station itself
+is emptied: the staff were taken because nobody noticed them. The last tape is addressed to the viewer.
+*/
+const T=[
+{id:'PSA-01',date:'1986.03.02',title:'防灾常识：认识你的邻居',len:'01:12',scenes:[
+ ['testcard',4],
+ ['card',4,'WKVB-9\n公共服务公告','PUBLIC SERVICE ANNOUNCEMENT'],
+ ['text',6,'晚上好，Marrow Falls 的居民们。\n\n今年冬天，我们收到了一些\n关于"空心邻居"的报告。'],
+ ['text',6,'空心邻居看起来和普通人一样。\n它可能是邮差、店员，\n或者你很久没联系的老同学。'],
+ ['house',6,'它只会敲那些\n"没有人会想念"的人家的门。'],
+ ['text',7,'所以，请做一件简单的事：\n\n写下三个名字。\n三个如果你不见了，\n会来找你的人。'],
+ ['list',6,'我的留意名单\nMY NOTICE LIST\n1. ________\n2. ________\n3. ________'],
+ ['text',5,'把名单贴在冰箱上。\n每周和他们说一次话。\n\n这样，你就是安全的。'],
+ ['card',4,'WKVB-9 · 关心彼此','WE NOTICE YOU'],
+]},
+{id:'PSA-02',date:'1986.11.19',title:'更新：如何确认对方是真人',len:'01:30',scenes:[
+ ['testcard',3],
+ ['card',4,'公共服务公告 · 更新','UPDATED GUIDANCE'],
+ ['text',6,'自上次公告以来，\n已有 14 户居民报告\n名单上的人"变了"。'],
+ ['text',6,'空心邻居学会了\n冒充你名单上的人。\n\n它知道他们的声音。'],
+ ['text',7,'确认方法：\n\n问对方一件只有你们知道的小事。\n真人会犹豫，会笑，会记错。\n\n空心邻居永远答得完全正确。'],
+ ['face',6,'如果对方答得完全正确，\n请不要开门。'],
+ ['text',6,'如果你的名单上\n已经没有活人了，\n\n请保持室内灯光开启\n并等待进一步指示。'],
+ ['static',2],
+ ['text',4,'我们会一直陪着你。'],
+]},
+{id:'INT-07',date:'1987.06.30',title:'【未播出】演播室内部录像',len:'02:04',scenes:[
+ ['studio',6,'[ 演播室监控 · 03:12 AM ]\n导播 Harold Venn 独自值班'],
+ ['text',6,'HAROLD（画外音）：\n"Ruth 今晚没来。\n电话打过去，她妈妈说\n她根本没有叫 Ruth 的女儿。"'],
+ ['text',6,'HAROLD：\n"我翻了排班表。\n她的名字……还在上面。\n笔迹是我的。"'],
+ ['studio2',7,'HAROLD：\n"台里这么多人，\n怎么没有一个人记得她？"'],
+ ['text',6,'HAROLD：\n"……我在我自己的名单上\n写了三个名字。\n\n我刚才一个一个打过去。"'],
+ ['static',2],
+ ['studio3',7,'HAROLD：\n"没有人接。"'],
+ ['text',4,'[ 录像中断 ]'],
+]},
+{id:'PSA-03',date:'1988.01.01',title:'紧急广播：请勿回应',len:'01:45',scenes:[
+ ['ebs',6,'紧急广播系统\nEMERGENCY BROADCAST\n\n这不是演习'],
+ ['text',6,'Marrow Falls 全体居民：\n\n从即刻起，\n不要回应任何敲门声。'],
+ ['text',6,'不要回应用你名单上\n的人的声音呼唤你的人。\n\n你名单上的人已经不在了。'],
+ ['text',6,'不要试图回忆他们。\n回忆会让它更像他们。'],
+ ['ebs2',6,'如果你独自一人，\n\n请找一个会注意到你的人。'],
+ ['text',6,'如果找不到，\n\n请注意你自己。\n大声说出你的名字。\n每一个小时说一次。'],
+ ['static',2],
+ ['text',5,'本台广播员已全部撤离。\n本广播为自动播放。'],
+]},
+{id:'PSA-?',date:'????.??.??',title:'',len:'??:??',scenes:[
+ ['testcard2',5],
+ ['text',6,'晚上好。'],
+ ['text',6,'这卷磁带不该存在。\nWKVB-9 在 1988 年就停播了。\n\nMarrow Falls 也已经没有人了。'],
+ ['text',7,'但磁带还在播放，\n因为有人在看。\n\n空心邻居不需要观众。\n它只需要一个\n没有人会注意到的人。'],
+ ['viewer',7,'现在是 {HH}:{MM}。\n你一个人，用{DEV}，\n在看一个已经消失的小镇的录像。'],
+ ['text',7,'请诚实地回答：\n\n此刻，\n有谁知道你在哪里吗？'],
+ ['list2',8,'写下三个名字。\n\n三个如果你今晚不见了，\n明早会来找你的人。'],
+ ['door',8,'……'],
+ ['text',6,'我们会一直陪着你。'],
+ ['blank',3],
+]},
+];
+
+/* ======== render archive ======== */
+function renderTapes(){$('#tapes').innerHTML=T.map((t,i)=>{const lock=i>seen,s=i<seen;
+ return `<div class="tape ${lock?'locked':''} ${s?'seen':''}" data-i="${i}"><span class="st">${lock?'● 锁定':s?'✓ 已看':'● 未看'}</span>
+ <div class="lbl">${t.id} ${i==4&&seen<4?'██████':t.title||'（无标签）'}</div>
+ <div class="meta">${i==4?'来源不明 · 归档日期：今天 '+HH+':'+MM:'播出日期 '+t.date}<br>时长 ${t.len} · VHS · ${i==2?'未播出':i==4?'无记录':'已播出'}</div></div>`}).join('');
+ document.querySelectorAll('.tape').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;if(i<=seen)play(i)});
+ if(seen>=5)coda();
+}
+function coda(){const c=$('#coda');c.style.display='block';
+ c.innerHTML=`<b>【档案管理员注 · 最后一条】</b><br>
+这个档案库建立的目的，是为了让 Marrow Falls 被记住。<br>
+空心邻居从不破门而入。它不吃人，也不伤人。它只是慢慢地，取代那些已经没人看见的人。邮差、夜班导播、从不发言的同学、不再回消息的朋友。等到有人想起他们，他们已经"一直都在"了。<br><br>
+所以小镇不是被怪物毁掉的。是一个一个"没注意到"毁掉的。<br><br>
+现在是 ${HH}:${MM}。关掉这个网页之后，请给一个人发条消息。<br>
+不用说什么特别的。让他们知道你在。也让自己知道，他们在。<br><br>
+<span style="color:#7a3030">我们会一直陪着你。</span>`;
+ $('#notice').innerHTML+=`<br><span style="color:#b55">档案库在线访客：2。</span>`;}
+
+/* ======== audio (opt-in) ======== */
+let ac=null,mg,hum,soundOn=false;
+function audioInit(){ac=new (window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=0;mg.connect(ac.destination);
+ const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=60;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;hum=ac.createGain();hum.gain.value=.05;o.connect(lp);lp.connect(hum);hum.connect(mg);o.start();
+ const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const n=ac.createBufferSource();n.buffer=b;n.loop=true;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;window._hiss=ac.createGain();_hiss.gain.value=.02;n.connect(hp);hp.connect(_hiss);_hiss.connect(mg);n.start();}
+function tone(f,dur,vol=.12,type='sine'){if(!ac||!soundOn)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(vol,ac.currentTime+.05);g.gain.setValueAtTime(vol,ac.currentTime+dur-.08);g.gain.linearRampToValueAtTime(0,ac.currentTime+dur);o.connect(g);g.connect(mg);o.start();o.stop(ac.currentTime+dur+.05)}
+function knock(){if(!ac||!soundOn)return;[0,.35,.7].forEach(dt=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(110,ac.currentTime+dt);o.frequency.exponentialRampToValueAtTime(40,ac.currentTime+dt+.12);g.gain.setValueAtTime(.5,ac.currentTime+dt);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dt+.18);o.connect(g);g.connect(mg);o.start(ac.currentTime+dt);o.stop(ac.currentTime+dt+.2)})}
+$('#sndb').onclick=()=>{if(!ac)audioInit();soundOn=!soundOn;ac.resume();mg.gain.setTargetAtTime(soundOn?.8:0,ac.currentTime,.2);$('#sndb').textContent=soundOn?'🔊 声音 ON':'🔇 声音 OFF'};
+
+/* ======== VHS renderer ======== */
+const cv=$('#scr'),g=cv.getContext('2d');const W=640,H=480;
+const nz=document.createElement('canvas');nz.width=160;nz.height=120;const ng=nz.getContext('2d');const NF=[];
+for(let k=0;k<5;k++){const d=ng.createImageData(160,120);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}NF.push(d)}
+function noise(a,t){ng.putImageData(NF[(t/70|0)%5],0,0);g.globalAlpha=a;g.drawImage(nz,0,0,W,H);g.globalAlpha=1}
+function chroma(txt,x,y,size,col='#e8e2c8',align='center'){g.font=`bold ${size}px "PingFang SC","Courier New",monospace`;g.textAlign=align;g.textBaseline='middle';
+ g.fillStyle='rgba(255,40,40,.55)';g.fillText(txt,x-2,y);g.fillStyle='rgba(40,200,255,.5)';g.fillText(txt,x+2,y);g.fillStyle=col;g.fillText(txt,x,y)}
+function lines(s,y0,size,col,lh=1.45){const L=s.split('\n');const tot=L.length*size*lh;L.forEach((l,i)=>chroma(l,W/2,y0-tot/2+i*size*lh+size/2,size,col))}
+function bars(dim=1){const c=['#c0c0c0','#c0c000','#00c0c0','#00c000','#c000c0','#c00000','#0000c0'];c.forEach((x,i)=>{g.fillStyle=x;g.globalAlpha=dim;g.fillRect(i*W/7,0,W/7+1,H*.68)});
+ g.globalAlpha=dim;['#0000c0','#111','#c000c0','#111','#00c0c0','#111','#c0c0c0'].forEach((x,i)=>{g.fillStyle=x;g.fillRect(i*W/7,H*.68,W/7+1,H*.08)});g.fillStyle='#1a1a1a';g.fillRect(0,H*.76,W,H*.24);g.globalAlpha=1}
+function house(t,lit){g.fillStyle='#0d1018';g.fillRect(0,0,W,H);g.fillStyle='#05070b';g.fillRect(0,H*.72,W,H);
+ g.fillStyle='#1b1d22';g.fillRect(200,190,240,170);g.beginPath();g.moveTo(185,195);g.lineTo(320,110);g.lineTo(455,195);g.fill();
+ g.fillStyle=lit?'#d8b860':'#222';g.fillRect(230,230,50,45);g.fillRect(360,230,50,45);g.fillStyle='#0a0a0a';g.fillRect(298,270,44,90);
+ // figure at door
+ const fx=320+Math.sin(t*.0005)*1;g.fillStyle='#000';g.beginPath();g.ellipse(fx,290,9,11,0,0,7);g.fill();g.fillRect(fx-13,300,26,62);}
+function face(t,wrong){g.fillStyle='#14120e';g.fillRect(0,0,W,H);
+ g.fillStyle='#8a7d68';g.beginPath();g.ellipse(320,230,110,145,0,0,7);g.fill();
+ g.fillStyle='#2a2218';g.beginPath();g.ellipse(320,120,118,60,0,Math.PI,0);g.fill();
+ const ey=wrong?200+Math.sin(t*.002)*2:205;g.fillStyle='#f0ead8';g.beginPath();g.ellipse(280,ey,18,8,0,0,7);g.ellipse(360,ey,18,8,0,0,7);g.fill();
+ g.fillStyle='#111';g.beginPath();g.arc(280+(wrong?0:Math.sin(t*.001)*4),ey,wrong?7:5,0,7);g.arc(360+(wrong?0:Math.sin(t*.001)*4),ey,wrong?7:5,0,7);g.fill();
+ g.strokeStyle='#4a2e26';g.lineWidth=4;g.beginPath();if(wrong){g.moveTo(255,295);g.quadraticCurveTo(320,330,385,295)}else{g.moveTo(290,300);g.lineTo(350,300)}g.stroke()}
+function studio(t,v){g.fillStyle='#16150f';g.fillRect(0,0,W,H);g.fillStyle='#24221a';g.fillRect(0,300,W,180);
+ g.fillStyle='#2f2b20';g.fillRect(170,250,300,70);// desk
+ g.fillStyle='#0c0c0a';g.fillRect(60,80,120,90);g.fillRect(460,80,120,90);//monitors
+ g.fillStyle='rgba(120,160,140,.35)';g.fillRect(66,86,108,78);g.fillRect(466,86,108,78);
+ if(v>=1){g.fillStyle='#090807';g.beginPath();g.ellipse(320,200,22,26,0,0,7);g.fill();g.fillRect(292,222,56,40)} // harold
+ if(v>=2){g.fillStyle='#000';g.beginPath();g.ellipse(540,210,14,17,0,0,7);g.fill();g.fillRect(526,225,28,90)} // something in corner
+ if(v>=3){g.fillStyle='rgba(0,0,0,.92)';g.beginPath();g.ellipse(360,190,22,26,0,0,7);g.fill();g.fillRect(332,212,56,100);g.fillStyle='#ddd';g.fillRect(350,188,5,2);g.fillRect(366,188,5,2)}
+ g.font='16px Courier New';g.textAlign='left';g.fillStyle='#ddd';g.fillText('CAM 2  STUDIO B',24,30)}
+function ebs(t,v){g.fillStyle=v?'#2a0000':'#00003a';g.fillRect(0,0,W,H);g.fillStyle=v?'#600':'#004';for(let i=0;i<8;i++)g.fillRect(0,i*60+((t*.02)%60),W,4)}
+function viewer(t){g.fillStyle='#0b0b0b';g.fillRect(0,0,W,H);// a dark room, a person lit by a screen, seen from behind, a figure in the doorway
+ const gl=.55+.08*Math.sin(t*.003);const rg=g.createRadialGradient(320,300,10,320,300,260);rg.addColorStop(0,`rgba(140,170,200,${gl*.5})`);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);
+ g.fillStyle='#000';g.beginPath();g.ellipse(320,330,40,46,0,0,7);g.fill();g.fillRect(260,370,120,120);
+ g.fillStyle='#141414';g.fillRect(500,80,90,300);g.fillStyle='#000';g.beginPath();g.ellipse(545,170,13,16,0,0,7);g.fill();g.fillRect(531,184,28,190);
+ g.fillStyle='rgba(230,225,200,.85)';g.fillRect(538,167,4,2);g.fillRect(548,167,4,2)}
+function door(t,p){g.fillStyle='#090807';g.fillRect(0,0,W,H);g.fillStyle='#1a1610';g.fillRect(220,60,200,400);
+ const open=Math.max(0,(p-.35))*55;g.fillStyle='#000';g.fillRect(220,60,open,400);
+ if(p>.6){g.fillStyle='rgba(230,225,200,.9)';g.fillRect(222+open*.3,205,4,2);g.fillRect(232+open*.3,205,4,2)}
+ g.fillStyle='#6a5a3a';g.beginPath();g.arc(400,270,6,0,7);g.fill()}
+function list(s,t,blank){g.fillStyle='#d8d0b0';g.fillRect(90,40,460,400);g.fillStyle='#222';g.font='bold 22px "PingFang SC",Courier New';g.textAlign='left';
+ s.split('\n').forEach((l,i)=>g.fillText(l,120,90+i*48));
+ if(blank&&(t%2400)>1200){g.fillStyle='#8a1a1a';g.font='18px Courier New';g.fillText('（写不出来吗？）',300,410)}}
+
+let playing=null,raf=0;
+function play(i){const tape=T[i];playing={i,tape,t0:performance.now(),knocked:false};$('#player').classList.add('on');
+ if(ac&&soundOn){tone(i==3?853:1000,1.2,.05)}
+ const total=tape.scenes.reduce((a,s)=>a+s[1],0)*1000;playing.total=total;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function stop(done){cancelAnimationFrame(raf);$('#player').classList.remove('on');
+ if(done&&playing&&playing.i===seen){seen++;localStorage.setItem(KEY,seen)}playing=null;renderTapes()}
+$('#stop').onclick=()=>stop(false);
+
+function loop(now){if(!playing)return;const t=now-playing.t0;const tape=playing.tape;
+ if(t>playing.total){stop(true);return}
+ let acc=0,sc,st=0;for(const s of tape.scenes){if(t<acc+s[1]*1000){sc=s;st=t-acc;break}acc+=s[1]*1000}
+ const p=st/(sc[1]*1000);const fade=Math.min(1,st/400,(sc[1]*1000-st)/400);
+ g.fillStyle='#000';g.fillRect(0,0,W,H);
+ let txt=(sc[2]||'').replace('{HH}',HH).replace('{MM}',MM).replace('{DEV}',DEV);
+ const ty=sc[0];
+ g.globalAlpha=fade;
+ if(ty==='testcard'||ty==='testcard2'){bars(ty==='testcard2'?.55:1);chroma(ty==='testcard2'?'WKVB-9  · 请勿调台 ·':'WKVB-9  MARROW FALLS',W/2,H*.86,22);if(ac&&soundOn&&st<50)tone(1000,sc[1]-.2,.04)}
+ else if(ty==='card'){g.fillStyle='#0a1a3a';g.fillRect(0,0,W,H);g.strokeStyle='#e8e2c8';g.lineWidth=3;g.strokeRect(60,60,W-120,H-120);lines(txt,H/2-20,34);chroma(sc[3]||'',W/2,H*.75,16,'#a8b8d0')}
+ else if(ty==='text'){g.fillStyle='#0b0f1e';g.fillRect(0,0,W,H);const n=Math.floor(txt.length*Math.min(1,p*2.2));lines(txt.slice(0,n),H/2,26)}
+ else if(ty==='house'){house(st,p<.6);lines(txt,90,24)}
+ else if(ty==='face'){face(st,p>.4);if(p>.5)lines(txt,H-70,22)}
+ else if(ty==='list'){list(txt,st,false)}
+ else if(ty==='list2'){list(txt+'\n\n1.\n2.\n3.',st,true)}
+ else if(ty==='static'){noise(1,st)}
+ else if(ty==='studio'){studio(st,1);lines(txt,H-70,20)}
+ else if(ty==='studio2'){studio(st,2);lines(txt,H-80,20)}
+ else if(ty==='studio3'){studio(st,3);lines(txt,H-60,20)}
+ else if(ty==='ebs'||ty==='ebs2'){ebs(st,ty==='ebs2');lines(txt,H/2,28);if(ac&&soundOn&&st<40){tone(853,1.6,.07,'square');tone(960,1.6,.05,'square')}}
+ else if(ty==='viewer'){viewer(st);lines(txt,80,22)}
+ else if(ty==='door'){door(st,p);if(!playing.knocked&&p>.15){playing.knocked=true;knock();if(navigator.vibrate)try{navigator.vibrate([80,250,80,250,80])}catch(e){}}}
+ else if(ty==='blank'){}
+ g.globalAlpha=1;
+ // VHS layer: noise, tracking band, jitter (no rapid flashes)
+ noise(ty==='static'?0:(.07+(playing.i>=3?.05:0)),now);
+ if(!RM){const by=((now*.05)%(H+80))-40;g.fillStyle='rgba(255,255,255,.05)';g.fillRect(0,by,W,22);
+  if(playing.i>=2&&Math.sin(now*.0007)>.985){const sy=Math.random()*H;g.drawImage(cv,0,sy,W,20,(Math.random()-.5)*30,sy,W,20)}}
+ // OSD
+ g.font='bold 20px Courier New';g.textAlign='left';g.fillStyle='#f0f0f0';g.fillText('▶ PLAY',24,H-26<0?0:34);
+ const s=Math.floor(t/1000),tc=`${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;g.textAlign='right';g.fillText('SP '+tc,W-24,34);
+ g.fillText(playing.i==4?`${HH}:${MM} TODAY`:tape.date.replace(/\./g,'-'),W-24,H-24);
+ raf=requestAnimationFrame(loop)}
+renderTapes();
+})();
+</script>
+</body>
+</html>
