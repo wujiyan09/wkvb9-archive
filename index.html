@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>WKVB-9 档案库 · Civil Preparedness Broadcast Archive</title>
 <meta name="theme-color" content="#0a0a0a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>@font-face{font-family:"ZhSong";src:local("Songti SC"),local("STSong"),local("STSongti-SC-Regular"),local("SimSun"),local("Noto Serif SC"),local("Source Han Serif SC");unicode-range:U+2E80-9FFF,U+F900-FAFF,U+FF00-FFEF,U+3000-303F;}
+@font-face{font-family:"ZhSong";font-weight:700;src:local("STSongti-SC-Bold"),local("Songti SC Bold"),local("Noto Serif SC Bold"),local("SimSun");unicode-range:U+2E80-9FFF,U+F900-FAFF,U+FF00-FFEF,U+3000-303F;}</style>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#0b0b0a;color:#cfc8b0;font-family:"Courier New",ui-monospace,Menlo,"PingFang SC",monospace;-webkit-text-size-adjust:100%}
+html,body{background:#0b0b0a;color:#cfc8b0;font-family:"Courier New",ui-monospace,Menlo,"ZhSong","Noto Serif SC","Songti SC",serif;-webkit-text-size-adjust:100%}
 body{min-height:100vh;overflow-x:hidden}
 .crt:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
 .crt:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:91;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75))}
@@ -19,7 +22,7 @@ main{max-width:960px;margin:0 auto;padding:20px}
 .tapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .tape{background:#16140f;border:1px solid #3a3528;padding:14px;cursor:pointer;position:relative;transition:background .3s;-webkit-tap-highlight-color:transparent}
 .tape:hover{background:#1e1b14}
-.tape .lbl{background:#e9e1c6;color:#222;padding:8px 10px;font-size:13px;font-weight:bold;transform:rotate(-.6deg);box-shadow:2px 2px 0 #000;font-family:"Marker Felt","Comic Sans MS","Courier New",monospace}
+.tape .lbl{background:#e9e1c6;color:#222;padding:8px 10px;font-size:13px;font-weight:bold;transform:rotate(-.6deg);box-shadow:2px 2px 0 #000;font-family:"Marker Felt","ZhSong","Noto Serif SC","Songti SC",serif}
 .tape .meta{font-size:11px;color:#7d7560;margin-top:10px;line-height:1.6}
 .tape.locked{opacity:.35;cursor:not-allowed}
 .tape.locked .lbl{background:#555;color:#222}
@@ -162,7 +165,7 @@ const cv=$('#scr'),g=cv.getContext('2d');const W=640,H=480;
 const nz=document.createElement('canvas');nz.width=160;nz.height=120;const ng=nz.getContext('2d');const NF=[];
 for(let k=0;k<5;k++){const d=ng.createImageData(160,120);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}NF.push(d)}
 function noise(a,t){ng.putImageData(NF[(t/70|0)%5],0,0);g.globalAlpha=a;g.drawImage(nz,0,0,W,H);g.globalAlpha=1}
-function chroma(txt,x,y,size,col='#e8e2c8',align='center'){g.font=`bold ${size}px "PingFang SC","Courier New",monospace`;g.textAlign=align;g.textBaseline='middle';
+function chroma(txt,x,y,size,col='#e8e2c8',align='center'){g.font=`bold ${size}px "Songti SC","STSong","Noto Serif SC","Source Han Serif SC",SimSun,serif`;g.textAlign=align;g.textBaseline='middle';
  g.fillStyle='rgba(255,40,40,.55)';g.fillText(txt,x-2,y);g.fillStyle='rgba(40,200,255,.5)';g.fillText(txt,x+2,y);g.fillStyle=col;g.fillText(txt,x,y)}
 function lines(s,y0,size,col,lh=1.45){const L=s.split('\n');const tot=L.length*size*lh;L.forEach((l,i)=>chroma(l,W/2,y0-tot/2+i*size*lh+size/2,size,col))}
 function bars(dim=1){const c=['#c0c0c0','#c0c000','#00c0c0','#00c000','#c000c0','#c00000','#0000c0'];c.forEach((x,i)=>{g.fillStyle=x;g.globalAlpha=dim;g.fillRect(i*W/7,0,W/7+1,H*.68)});
@@ -196,9 +199,9 @@ function door(t,p){g.fillStyle='#090807';g.fillRect(0,0,W,H);g.fillStyle='#1a161
  const open=Math.max(0,(p-.35))*55;g.fillStyle='#000';g.fillRect(220,60,open,400);
  if(p>.6){g.fillStyle='rgba(230,225,200,.9)';g.fillRect(222+open*.3,205,4,2);g.fillRect(232+open*.3,205,4,2)}
  g.fillStyle='#6a5a3a';g.beginPath();g.arc(400,270,6,0,7);g.fill()}
-function list(s,t,blank){g.fillStyle='#d8d0b0';g.fillRect(90,40,460,400);g.fillStyle='#222';g.font='bold 22px "PingFang SC",Courier New';g.textAlign='left';
+function list(s,t,blank){g.fillStyle='#d8d0b0';g.fillRect(90,40,460,400);g.fillStyle='#222';g.font='bold 22px "Songti SC","STSong","Noto Serif SC",SimSun,serif';g.textAlign='left';
  s.split('\n').forEach((l,i)=>g.fillText(l,120,90+i*48));
- if(blank&&(t%2400)>1200){g.fillStyle='#8a1a1a';g.font='18px Courier New';g.fillText('（写不出来吗？）',300,410)}}
+ if(blank&&(t%2400)>1200){g.fillStyle='#8a1a1a';g.font='18px "Songti SC","Noto Serif SC",serif';g.fillText('（写不出来吗？）',300,410)}}
 
 let playing=null,raf=0;
 function play(i){const tape=T[i];playing={i,tape,t0:performance.now(),knocked:false};$('#player').classList.add('on');
