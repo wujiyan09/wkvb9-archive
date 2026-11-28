@@ -1,16 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>WKVB-9 档案库 · Civil Preparedness Broadcast Archive</title>
+<title>WKVB-9 檔案庫 · Civil Preparedness Broadcast Archive</title>
 <meta name="theme-color" content="#0a0a0a">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
-<style>@font-face{font-family:"ZhSong";src:local("Songti SC"),local("STSong"),local("STSongti-SC-Regular"),local("SimSun"),local("Noto Serif SC"),local("Source Han Serif SC");unicode-range:U+2E80-9FFF,U+F900-FAFF,U+FF00-FFEF,U+3000-303F;}
-@font-face{font-family:"ZhSong";font-weight:700;src:local("STSongti-SC-Bold"),local("Songti SC Bold"),local("Noto Serif SC Bold"),local("SimSun");unicode-range:U+2E80-9FFF,U+F900-FAFF,U+FF00-FFEF,U+3000-303F;}</style>
+<style>@font-face{font-family:"IMing";src:url("iming-subset.woff2") format("woff2");font-display:swap;unicode-range:U+2E80-9FFF,U+F900-FAFF,U+FF00-FFEF,U+3000-303F,U+20000-2FFFF;}</style>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#0b0b0a;color:#cfc8b0;font-family:"Courier New",ui-monospace,Menlo,"ZhSong","Noto Serif SC","Songti SC",serif;-webkit-text-size-adjust:100%}
+html,body{background:#0b0b0a;color:#cfc8b0;font-family:"Courier New",ui-monospace,Menlo,"IMing","Songti TC","Songti SC","STSong",SimSun,serif;-webkit-text-size-adjust:100%}
 body{min-height:100vh;overflow-x:hidden}
 .crt:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
 .crt:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:91;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75))}
@@ -22,7 +20,7 @@ main{max-width:960px;margin:0 auto;padding:20px}
 .tapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .tape{background:#16140f;border:1px solid #3a3528;padding:14px;cursor:pointer;position:relative;transition:background .3s;-webkit-tap-highlight-color:transparent}
 .tape:hover{background:#1e1b14}
-.tape .lbl{background:#e9e1c6;color:#222;padding:8px 10px;font-size:13px;font-weight:bold;transform:rotate(-.6deg);box-shadow:2px 2px 0 #000;font-family:"Marker Felt","ZhSong","Noto Serif SC","Songti SC",serif}
+.tape .lbl{background:#e9e1c6;color:#222;padding:8px 10px;font-size:13px;font-weight:bold;transform:rotate(-.6deg);box-shadow:2px 2px 0 #000;font-family:"Marker Felt","IMing","Songti TC","Songti SC","STSong",SimSun,serif}
 .tape .meta{font-size:11px;color:#7d7560;margin-top:10px;line-height:1.6}
 .tape.locked{opacity:.35;cursor:not-allowed}
 .tape.locked .lbl{background:#555;color:#222}
@@ -44,17 +42,17 @@ footer{max-width:960px;margin:40px auto;padding:20px;font-size:11px;color:#5a544
 </style>
 </head>
 <body class="crt">
-<button id="sndb">🔇 声音 OFF</button>
+<button id="sndb">🔇 聲音 OFF</button>
 <header class="flicker">
-<h1>WKVB-9 · 民防广播档案库</h1>
-<p>CIVIL PREPAREDNESS BROADCAST ARCHIVE · 本站收录 1986–1991 年间 WKVB 第 9 频道播出及未播出的公共服务录像带，原件已于 1992 年依据第 41 号指令销毁。<br>以下为数字化副本。部分磁带存在损坏。</p>
+<h1>WKVB-9 · 民防廣播檔案庫</h1>
+<p>CIVIL PREPAREDNESS BROADCAST ARCHIVE · 本站收錄 1986–1991 年間 WKVB 第 9 頻道播出及未播出的公共服務錄像帶，原件已於 1992 年依據第 41 號指令銷燬。<br>以下爲數字化副本。部分磁帶存在損壞。</p>
 </header>
 <main>
-<div class="notice" id="notice">【档案管理员注】磁带请按顺序观看。每卷结束后下一卷才会解锁。<br>如果你在观看过程中听到敲门声，请不要暂停。<br>今天是 <span id="today"></span>，当地时间 <span id="clock"></span>。档案库在线访客：<span id="vis">1</span>。</div>
+<div class="notice" id="notice">【檔案管理員注】磁帶請按順序觀看。每卷結束後下一卷纔會解鎖。<br>如果你在觀看過程中聽到敲門聲，請不要暫停。<br>今天是 <span id="today"></span>，當地時間 <span id="clock"></span>。檔案庫在綫訪客：<span id="vis">1</span>。</div>
 <div class="tapes" id="tapes"></div>
 <div id="coda"></div>
 </main>
-<footer>WKVB-9 ARCHIVE PROJECT · 资料仅供研究用途 · 本站与任何现存机构无关<br>如有关于下列人员的线索，请勿联系我们：Harold Venn（夜班导播）、Ruth Okafor（播音员）、Tomas Lee（技术员）。他们没有失踪。他们一直都在。</footer>
+<footer>WKVB-9 ARCHIVE PROJECT · 中文字型：一點明體 I.Ming（© 一點字坊 ichitenfont，依 IPA Font License Agreement v1.0 使用，<a href="https://github.com/ichitenfont/I.Ming" style="color:#7d7560">github.com/ichitenfont/I.Ming</a>，本站僅含子集，<a href="IPA_Font_License.txt" style="color:#7d7560">授權全文</a>）· 資料僅供研究用途 · 本站與任何現存機構無關<br>如有關於下列人員的綫索，請勿聯繫我們：Harold Venn（夜班導播）、Ruth Okafor（播音員）、Tomas Lee（技術員）。他們沒有失蹤。他們一直都在。</footer>
 
 <div id="player"><div id="screenWrap"><canvas id="scr" width="640" height="480"></canvas></div>
 <div id="controls"><button id="stop">■ 停止 / EJECT</button></div></div>
@@ -64,8 +62,8 @@ footer{max-width:960px;margin:40px auto;padding:20px;font-size:11px;color:#5a544
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
 const now=new Date(),HH=String(now.getHours()).padStart(2,'0'),MM=String(now.getMinutes()).padStart(2,'0');
-const ua=navigator.userAgent,DEV=/iPad|Macintosh/.test(ua)&&navigator.maxTouchPoints>1?'iPad':/iPhone/.test(ua)?'iPhone':/Android/.test(ua)?'手机':'电脑';
-$('#today').textContent=now.toLocaleDateString('zh-CN');setInterval(()=>{const d=new Date();$('#clock').textContent=d.toLocaleTimeString('zh-CN')},1000);
+const ua=navigator.userAgent,DEV=/iPad|Macintosh/.test(ua)&&navigator.maxTouchPoints>1?'iPad':/iPhone/.test(ua)?'iPhone':/Android/.test(ua)?'手機':'電腦';
+$('#today').textContent=now.toLocaleDateString('zh-TW');setInterval(()=>{const d=new Date();$('#clock').textContent=d.toLocaleTimeString('zh-TW')},1000);
 const KEY='wkvb9_seen';let seen=+(localStorage.getItem(KEY)||0);
 
 /* ======== TAPES (the story) ========
@@ -76,79 +74,79 @@ those with no one to notice them. Over the tapes the PSAs grow stricter, then th
 is emptied: the staff were taken because nobody noticed them. The last tape is addressed to the viewer.
 */
 const T=[
-{id:'PSA-01',date:'1986.03.02',title:'防灾常识：认识你的邻居',len:'01:12',scenes:[
+{id:'PSA-01',date:'1986.03.02',title:'防災常識：認識你的鄰居',len:'01:12',scenes:[
  ['testcard',4],
- ['card',4,'WKVB-9\n公共服务公告','PUBLIC SERVICE ANNOUNCEMENT'],
- ['text',6,'晚上好，Marrow Falls 的居民们。\n\n今年冬天，我们收到了一些\n关于"空心邻居"的报告。'],
- ['text',6,'空心邻居看起来和普通人一样。\n它可能是邮差、店员，\n或者你很久没联系的老同学。'],
- ['house',6,'它只会敲那些\n"没有人会想念"的人家的门。'],
- ['text',7,'所以，请做一件简单的事：\n\n写下三个名字。\n三个如果你不见了，\n会来找你的人。'],
- ['list',6,'我的留意名单\nMY NOTICE LIST\n1. ________\n2. ________\n3. ________'],
- ['text',5,'把名单贴在冰箱上。\n每周和他们说一次话。\n\n这样，你就是安全的。'],
- ['card',4,'WKVB-9 · 关心彼此','WE NOTICE YOU'],
+ ['card',4,'WKVB-9\n公共服務公告','PUBLIC SERVICE ANNOUNCEMENT'],
+ ['text',6,'晚上好，Marrow Falls 的居民們。\n\n今年冬天，我們收到了一些\n關於"空心鄰居"的報告。'],
+ ['text',6,'空心鄰居看起來和普通人一樣。\n它可能是郵差、店員，\n或者你很久沒聯繫的老同學。'],
+ ['house',6,'它只會敲那些\n"沒有人會想念"的人家的門。'],
+ ['text',7,'所以，請做一件簡單的事：\n\n寫下三個名字。\n三個如果你不見了，\n會來找你的人。'],
+ ['list',6,'我的留意名單\nMY NOTICE LIST\n1. ________\n2. ________\n3. ________'],
+ ['text',5,'把名單貼在冰箱上。\n每週和他們説一次話。\n\n這樣，你就是安全的。'],
+ ['card',4,'WKVB-9 · 關心彼此','WE NOTICE YOU'],
 ]},
-{id:'PSA-02',date:'1986.11.19',title:'更新：如何确认对方是真人',len:'01:30',scenes:[
+{id:'PSA-02',date:'1986.11.19',title:'更新：如何確認對方是眞人',len:'01:30',scenes:[
  ['testcard',3],
- ['card',4,'公共服务公告 · 更新','UPDATED GUIDANCE'],
- ['text',6,'自上次公告以来，\n已有 14 户居民报告\n名单上的人"变了"。'],
- ['text',6,'空心邻居学会了\n冒充你名单上的人。\n\n它知道他们的声音。'],
- ['text',7,'确认方法：\n\n问对方一件只有你们知道的小事。\n真人会犹豫，会笑，会记错。\n\n空心邻居永远答得完全正确。'],
- ['face',6,'如果对方答得完全正确，\n请不要开门。'],
- ['text',6,'如果你的名单上\n已经没有活人了，\n\n请保持室内灯光开启\n并等待进一步指示。'],
+ ['card',4,'公共服務公告 · 更新','UPDATED GUIDANCE'],
+ ['text',6,'自上次公告以來，\n已有 14 戶居民報告\n名單上的人"變了"。'],
+ ['text',6,'空心鄰居學會了\n冒充你名單上的人。\n\n它知道他們的聲音。'],
+ ['text',7,'確認方法：\n\n問對方一件只有你們知道的小事。\n眞人會猶豫，會笑，會記錯。\n\n空心鄰居永遠答得完全正確。'],
+ ['face',6,'如果對方答得完全正確，\n請不要開門。'],
+ ['text',6,'如果你的名單上\n已經沒有活人了，\n\n請保持室內燈光開啓\n並等待進一步指示。'],
  ['static',2],
- ['text',4,'我们会一直陪着你。'],
+ ['text',4,'我們會一直陪着你。'],
 ]},
-{id:'INT-07',date:'1987.06.30',title:'【未播出】演播室内部录像',len:'02:04',scenes:[
- ['studio',6,'[ 演播室监控 · 03:12 AM ]\n导播 Harold Venn 独自值班'],
- ['text',6,'HAROLD（画外音）：\n"Ruth 今晚没来。\n电话打过去，她妈妈说\n她根本没有叫 Ruth 的女儿。"'],
- ['text',6,'HAROLD：\n"我翻了排班表。\n她的名字……还在上面。\n笔迹是我的。"'],
- ['studio2',7,'HAROLD：\n"台里这么多人，\n怎么没有一个人记得她？"'],
- ['text',6,'HAROLD：\n"……我在我自己的名单上\n写了三个名字。\n\n我刚才一个一个打过去。"'],
+{id:'INT-07',date:'1987.06.30',title:'【未播出】演播室內部錄像',len:'02:04',scenes:[
+ ['studio',6,'[ 演播室監控 · 03:12 AM ]\n導播 Harold Venn 獨自值班'],
+ ['text',6,'HAROLD（畫外音）：\n"Ruth 今晚沒來。\n電話打過去，她媽媽説\n她根本沒有叫 Ruth 的女兒。"'],
+ ['text',6,'HAROLD：\n"我翻了排班表。\n她的名字……還在上面。\n筆跡是我的。"'],
+ ['studio2',7,'HAROLD：\n"臺裏這麼多人，\n怎麼沒有一個人記得她？"'],
+ ['text',6,'HAROLD：\n"……我在我自己的名單上\n寫了三個名字。\n\n我剛纔一個一個打過去。"'],
  ['static',2],
- ['studio3',7,'HAROLD：\n"没有人接。"'],
- ['text',4,'[ 录像中断 ]'],
+ ['studio3',7,'HAROLD：\n"沒有人接。"'],
+ ['text',4,'[ 錄像中斷 ]'],
 ]},
-{id:'PSA-03',date:'1988.01.01',title:'紧急广播：请勿回应',len:'01:45',scenes:[
- ['ebs',6,'紧急广播系统\nEMERGENCY BROADCAST\n\n这不是演习'],
- ['text',6,'Marrow Falls 全体居民：\n\n从即刻起，\n不要回应任何敲门声。'],
- ['text',6,'不要回应用你名单上\n的人的声音呼唤你的人。\n\n你名单上的人已经不在了。'],
- ['text',6,'不要试图回忆他们。\n回忆会让它更像他们。'],
- ['ebs2',6,'如果你独自一人，\n\n请找一个会注意到你的人。'],
- ['text',6,'如果找不到，\n\n请注意你自己。\n大声说出你的名字。\n每一个小时说一次。'],
+{id:'PSA-03',date:'1988.01.01',title:'緊急廣播：請勿回應',len:'01:45',scenes:[
+ ['ebs',6,'緊急廣播系統\nEMERGENCY BROADCAST\n\n這不是演習'],
+ ['text',6,'Marrow Falls 全體居民：\n\n從即刻起，\n不要回應任何敲門聲。'],
+ ['text',6,'不要回應用你名單上\n的人的聲音呼喚你的人。\n\n你名單上的人已經不在了。'],
+ ['text',6,'不要試圖回憶他們。\n回憶會讓它更像他們。'],
+ ['ebs2',6,'如果你獨自一人，\n\n請找一個會注意到你的人。'],
+ ['text',6,'如果找不到，\n\n請注意你自己。\n大聲説出你的名字。\n每一個小時説一次。'],
  ['static',2],
- ['text',5,'本台广播员已全部撤离。\n本广播为自动播放。'],
+ ['text',5,'本臺廣播員已全部撤離。\n本廣播爲自動播放。'],
 ]},
 {id:'PSA-?',date:'????.??.??',title:'',len:'??:??',scenes:[
  ['testcard2',5],
  ['text',6,'晚上好。'],
- ['text',6,'这卷磁带不该存在。\nWKVB-9 在 1988 年就停播了。\n\nMarrow Falls 也已经没有人了。'],
- ['text',7,'但磁带还在播放，\n因为有人在看。\n\n空心邻居不需要观众。\n它只需要一个\n没有人会注意到的人。'],
- ['viewer',7,'现在是 {HH}:{MM}。\n你一个人，用{DEV}，\n在看一个已经消失的小镇的录像。'],
- ['text',7,'请诚实地回答：\n\n此刻，\n有谁知道你在哪里吗？'],
- ['list2',8,'写下三个名字。\n\n三个如果你今晚不见了，\n明早会来找你的人。'],
+ ['text',6,'這卷磁帶不該存在。\nWKVB-9 在 1988 年就停播了。\n\nMarrow Falls 也已經沒有人了。'],
+ ['text',7,'但磁帶還在播放，\n因爲有人在看。\n\n空心鄰居不需要觀衆。\n它只需要一個\n沒有人會注意到的人。'],
+ ['viewer',7,'現在是 {HH}:{MM}。\n你一個人，用{DEV}，\n在看一個已經消失的小鎮的錄像。'],
+ ['text',7,'請誠實地回答：\n\n此刻，\n有誰知道你在哪裏嗎？'],
+ ['list2',8,'寫下三個名字。\n\n三個如果你今晚不見了，\n明早會來找你的人。'],
  ['door',8,'……'],
- ['text',6,'我们会一直陪着你。'],
+ ['text',6,'我們會一直陪着你。'],
  ['blank',3],
 ]},
 ];
 
 /* ======== render archive ======== */
 function renderTapes(){$('#tapes').innerHTML=T.map((t,i)=>{const lock=i>seen,s=i<seen;
- return `<div class="tape ${lock?'locked':''} ${s?'seen':''}" data-i="${i}"><span class="st">${lock?'● 锁定':s?'✓ 已看':'● 未看'}</span>
- <div class="lbl">${t.id} ${i==4&&seen<4?'██████':t.title||'（无标签）'}</div>
- <div class="meta">${i==4?'来源不明 · 归档日期：今天 '+HH+':'+MM:'播出日期 '+t.date}<br>时长 ${t.len} · VHS · ${i==2?'未播出':i==4?'无记录':'已播出'}</div></div>`}).join('');
+ return `<div class="tape ${lock?'locked':''} ${s?'seen':''}" data-i="${i}"><span class="st">${lock?'● 鎖定':s?'✓ 已看':'● 未看'}</span>
+ <div class="lbl">${t.id} ${i==4&&seen<4?'██████':t.title||'（無標籤）'}</div>
+ <div class="meta">${i==4?'來源不明 · 歸檔日期：今天 '+HH+':'+MM:'播出日期 '+t.date}<br>時長 ${t.len} · VHS · ${i==2?'未播出':i==4?'無記錄':'已播出'}</div></div>`}).join('');
  document.querySelectorAll('.tape').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;if(i<=seen)play(i)});
  if(seen>=5)coda();
 }
 function coda(){const c=$('#coda');c.style.display='block';
- c.innerHTML=`<b>【档案管理员注 · 最后一条】</b><br>
-这个档案库建立的目的，是为了让 Marrow Falls 被记住。<br>
-空心邻居从不破门而入。它不吃人，也不伤人。它只是慢慢地，取代那些已经没人看见的人。邮差、夜班导播、从不发言的同学、不再回消息的朋友。等到有人想起他们，他们已经"一直都在"了。<br><br>
-所以小镇不是被怪物毁掉的。是一个一个"没注意到"毁掉的。<br><br>
-现在是 ${HH}:${MM}。关掉这个网页之后，请给一个人发条消息。<br>
-不用说什么特别的。让他们知道你在。也让自己知道，他们在。<br><br>
-<span style="color:#7a3030">我们会一直陪着你。</span>`;
- $('#notice').innerHTML+=`<br><span style="color:#b55">档案库在线访客：2。</span>`;}
+ c.innerHTML=`<b>【檔案管理員注 · 最後一條】</b><br>
+這個檔案庫建立的目的，是爲了讓 Marrow Falls 被記住。<br>
+空心鄰居從不破門而入。它不喫人，也不傷人。它只是慢慢地，取代那些已經沒人看見的人。郵差、夜班導播、從不發言的同學、不再回消息的朋友。等到有人想起他們，他們已經"一直都在"了。<br><br>
+所以小鎮不是被怪物毀掉的。是一個一個"沒注意到"毀掉的。<br><br>
+現在是 ${HH}:${MM}。關掉這個網頁之後，請給一個人發條消息。<br>
+不用説什麼特別的。讓他們知道你在。也讓自己知道，他們在。<br><br>
+<span style="color:#7a3030">我們會一直陪着你。</span>`;
+ $('#notice').innerHTML+=`<br><span style="color:#b55">檔案庫在綫訪客：2。</span>`;}
 
 /* ======== audio (opt-in) ======== */
 let ac=null,mg,hum,soundOn=false;
@@ -158,14 +156,14 @@ function audioInit(){ac=new (window.AudioContext||window.webkitAudioContext)();m
  const n=ac.createBufferSource();n.buffer=b;n.loop=true;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;window._hiss=ac.createGain();_hiss.gain.value=.02;n.connect(hp);hp.connect(_hiss);_hiss.connect(mg);n.start();}
 function tone(f,dur,vol=.12,type='sine'){if(!ac||!soundOn)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(vol,ac.currentTime+.05);g.gain.setValueAtTime(vol,ac.currentTime+dur-.08);g.gain.linearRampToValueAtTime(0,ac.currentTime+dur);o.connect(g);g.connect(mg);o.start();o.stop(ac.currentTime+dur+.05)}
 function knock(){if(!ac||!soundOn)return;[0,.35,.7].forEach(dt=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(110,ac.currentTime+dt);o.frequency.exponentialRampToValueAtTime(40,ac.currentTime+dt+.12);g.gain.setValueAtTime(.5,ac.currentTime+dt);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dt+.18);o.connect(g);g.connect(mg);o.start(ac.currentTime+dt);o.stop(ac.currentTime+dt+.2)})}
-$('#sndb').onclick=()=>{if(!ac)audioInit();soundOn=!soundOn;ac.resume();mg.gain.setTargetAtTime(soundOn?.8:0,ac.currentTime,.2);$('#sndb').textContent=soundOn?'🔊 声音 ON':'🔇 声音 OFF'};
+$('#sndb').onclick=()=>{if(!ac)audioInit();soundOn=!soundOn;ac.resume();mg.gain.setTargetAtTime(soundOn?.8:0,ac.currentTime,.2);$('#sndb').textContent=soundOn?'🔊 聲音 ON':'🔇 聲音 OFF'};
 
 /* ======== VHS renderer ======== */
 const cv=$('#scr'),g=cv.getContext('2d');const W=640,H=480;
 const nz=document.createElement('canvas');nz.width=160;nz.height=120;const ng=nz.getContext('2d');const NF=[];
 for(let k=0;k<5;k++){const d=ng.createImageData(160,120);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}NF.push(d)}
 function noise(a,t){ng.putImageData(NF[(t/70|0)%5],0,0);g.globalAlpha=a;g.drawImage(nz,0,0,W,H);g.globalAlpha=1}
-function chroma(txt,x,y,size,col='#e8e2c8',align='center'){g.font=`bold ${size}px "Songti SC","STSong","Noto Serif SC","Source Han Serif SC",SimSun,serif`;g.textAlign=align;g.textBaseline='middle';
+function chroma(txt,x,y,size,col='#e8e2c8',align='center'){g.font=`bold ${size}px "IMing","Songti TC","Songti SC","STSong",SimSun,serif`;g.textAlign=align;g.textBaseline='middle';
  g.fillStyle='rgba(255,40,40,.55)';g.fillText(txt,x-2,y);g.fillStyle='rgba(40,200,255,.5)';g.fillText(txt,x+2,y);g.fillStyle=col;g.fillText(txt,x,y)}
 function lines(s,y0,size,col,lh=1.45){const L=s.split('\n');const tot=L.length*size*lh;L.forEach((l,i)=>chroma(l,W/2,y0-tot/2+i*size*lh+size/2,size,col))}
 function bars(dim=1){const c=['#c0c0c0','#c0c000','#00c0c0','#00c000','#c000c0','#c00000','#0000c0'];c.forEach((x,i)=>{g.fillStyle=x;g.globalAlpha=dim;g.fillRect(i*W/7,0,W/7+1,H*.68)});
@@ -199,9 +197,9 @@ function door(t,p){g.fillStyle='#090807';g.fillRect(0,0,W,H);g.fillStyle='#1a161
  const open=Math.max(0,(p-.35))*55;g.fillStyle='#000';g.fillRect(220,60,open,400);
  if(p>.6){g.fillStyle='rgba(230,225,200,.9)';g.fillRect(222+open*.3,205,4,2);g.fillRect(232+open*.3,205,4,2)}
  g.fillStyle='#6a5a3a';g.beginPath();g.arc(400,270,6,0,7);g.fill()}
-function list(s,t,blank){g.fillStyle='#d8d0b0';g.fillRect(90,40,460,400);g.fillStyle='#222';g.font='bold 22px "Songti SC","STSong","Noto Serif SC",SimSun,serif';g.textAlign='left';
+function list(s,t,blank){g.fillStyle='#d8d0b0';g.fillRect(90,40,460,400);g.fillStyle='#222';g.font='bold 22px "IMing","Songti TC","Songti SC",SimSun,serif';g.textAlign='left';
  s.split('\n').forEach((l,i)=>g.fillText(l,120,90+i*48));
- if(blank&&(t%2400)>1200){g.fillStyle='#8a1a1a';g.font='18px "Songti SC","Noto Serif SC",serif';g.fillText('（写不出来吗？）',300,410)}}
+ if(blank&&(t%2400)>1200){g.fillStyle='#8a1a1a';g.font='18px "IMing","Songti TC","Songti SC",serif';g.fillText('（寫不出來嗎？）',300,410)}}
 
 let playing=null,raf=0;
 function play(i){const tape=T[i];playing={i,tape,t0:performance.now(),knocked:false};$('#player').classList.add('on');
@@ -219,7 +217,7 @@ function loop(now){if(!playing)return;const t=now-playing.t0;const tape=playing.
  let txt=(sc[2]||'').replace('{HH}',HH).replace('{MM}',MM).replace('{DEV}',DEV);
  const ty=sc[0];
  g.globalAlpha=fade;
- if(ty==='testcard'||ty==='testcard2'){bars(ty==='testcard2'?.55:1);chroma(ty==='testcard2'?'WKVB-9  · 请勿调台 ·':'WKVB-9  MARROW FALLS',W/2,H*.86,22);if(ac&&soundOn&&st<50)tone(1000,sc[1]-.2,.04)}
+ if(ty==='testcard'||ty==='testcard2'){bars(ty==='testcard2'?.55:1);chroma(ty==='testcard2'?'WKVB-9  · 請勿調臺 ·':'WKVB-9  MARROW FALLS',W/2,H*.86,22);if(ac&&soundOn&&st<50)tone(1000,sc[1]-.2,.04)}
  else if(ty==='card'){g.fillStyle='#0a1a3a';g.fillRect(0,0,W,H);g.strokeStyle='#e8e2c8';g.lineWidth=3;g.strokeRect(60,60,W-120,H-120);lines(txt,H/2-20,34);chroma(sc[3]||'',W/2,H*.75,16,'#a8b8d0')}
  else if(ty==='text'){g.fillStyle='#0b0f1e';g.fillRect(0,0,W,H);const n=Math.floor(txt.length*Math.min(1,p*2.2));lines(txt.slice(0,n),H/2,26)}
  else if(ty==='house'){house(st,p<.6);lines(txt,90,24)}
@@ -245,6 +243,7 @@ function loop(now){if(!playing)return;const t=now-playing.t0;const tape=playing.
  g.fillText(playing.i==4?`${HH}:${MM} TODAY`:tape.date.replace(/\./g,'-'),W-24,H-24);
  raf=requestAnimationFrame(loop)}
 renderTapes();
+document.fonts&&document.fonts.load('26px IMing','空').catch(()=>{});
 })();
 </script>
 </body>
